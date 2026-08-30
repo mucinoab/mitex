@@ -15,7 +15,7 @@ harness = false
 [dependencies]
 
 mitex-parser.workspace = true
-mitex-spec-gen.workspace = true
+mitex-spec-gen = { workspace = true, features = ["prebuilt"] }
 rowan.workspace = true
 
 [dev-dependencies]

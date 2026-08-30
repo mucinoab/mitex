@@ -45,9 +45,9 @@ fn copy_prebuilt() -> anyhow::Result<()> {
         std::env::var("CARGO_MANIFEST_DIR").with_context(|| "failed to get manifest dir")?;
     let manifest_dir = std::path::Path::new(&manifest_dir);
     let target_spec =
-        Path::new(&std::env::var("OUT_DIR").unwrap()).join("mitex-artifacts/spec/default.rkyv");
+        Path::new(&std::env::var("OUT_DIR").unwrap()).join("mitex-artifacts/spec/default.json");
 
-    // assets/artifacts/spec/default.rkyv
+    // assets/spec/default.json
     std::fs::create_dir_all(
         target_spec
             .parent()
@@ -55,13 +55,11 @@ fn copy_prebuilt() -> anyhow::Result<()> {
     )
     .with_context(|| "failed to create target_dir for store spec")?;
 
-    let prebuilt_spec = manifest_dir.join(Path::new("assets/artifacts/spec/default.rkyv"));
-    println!("cargo:warning=Use prebuilt spec binaries at {prebuilt_spec:?}");
+    let prebuilt_spec = manifest_dir.join(Path::new("assets/spec/default.json"));
+    println!("cargo:warning=Use prebuilt spec at {prebuilt_spec:?}");
 
-    std::fs::copy(prebuilt_spec, target_spec).with_context(|| {
-        "failed to copy prebuilt spec, \
-    do you forget to run `git submodule update --init`?"
-    })?;
+    std::fs::copy(prebuilt_spec, target_spec)
+        .with_context(|| "failed to copy prebuilt spec")?;
 
     Ok(())
 }
@@ -132,17 +130,12 @@ fn generate() -> anyhow::Result<()> {
             json_spec.commands.insert(name, item);
         }
     }
-    std::fs::write(
-        target_dir.join("spec/default.json"),
-        serde_json::to_string_pretty(&json_spec)
-            .with_context(|| "failed to serialize json spec")?,
-    )
-    .with_context(|| "failed to write json spec")?;
-
     let spec: mitex_spec::CommandSpec = json_spec.into();
+    let canonical_json = serde_json::to_string_pretty(spec.repr())
+        .with_context(|| "failed to serialize canonical json spec")?;
 
-    std::fs::write(target_dir.join("spec/default.rkyv"), spec.to_bytes())
-        .with_context(|| "failed to write compacted spec")?;
+    std::fs::write(target_dir.join("spec/default.json"), canonical_json)
+        .with_context(|| "failed to write json spec")?;
 
     Ok(())
 }

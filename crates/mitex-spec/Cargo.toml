@@ -13,16 +13,13 @@ name = "spec_constructions"
 harness = false
 
 [dependencies]
-rkyv = { workspace = true, optional = true }
 serde = { workspace = true, features = ["derive"], optional = true }
 serde_json.workspace = true
 rustc-hash.workspace = true
 
 [features]
 
-rkyv = ["dep:rkyv", "rkyv/alloc", "rkyv/archive_le"]
-rkyv-validation = ["dep:rkyv", "rkyv/validation"]
-default = ["serde", "rkyv", "rkyv-validation"]
+default = ["serde"]
 
 [dev-dependencies]
 once_cell.workspace = true
