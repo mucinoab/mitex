@@ -22,7 +22,7 @@ mod impls {
     #[cfg(feature = "web")]
     pub use wasm_bindgen::prelude::*;
 
-    /// Converts a json command specification into a binary command
+    /// Converts a json command specification into a canonical JSON command
     /// specification
     ///
     /// # Errors
@@ -33,28 +33,28 @@ mod impls {
         let res: mitex_spec::JsonCommandSpec =
             serde_json::from_slice(input).map_err(|e| e.to_string())?;
         let res: mitex_spec::CommandSpec = res.into();
-        Result::Ok(res.to_bytes())
+        serde_json::to_vec(res.repr()).map_err(|e| e.to_string())
     }
 
-    /// Extracts the command specification from its binary (rkyv)
-    /// representation.
-    fn extract_spec(spec: &[u8]) -> Option<mitex_spec::CommandSpec> {
-        (!spec.is_empty()).then(|| mitex_spec::CommandSpec::from_bytes(spec))
+    fn extract_spec(spec: &[u8]) -> Result<Option<mitex_spec::CommandSpec>, String> {
+        if spec.is_empty() {
+            return Ok(None);
+        }
+        let parsed: mitex_spec::CommandSpecRepr =
+            serde_json::from_slice(spec).map_err(|e| e.to_string())?;
+        Ok(Some(mitex_spec::CommandSpec::new(parsed.commands)))
     }
 
-    /// Converts a LaTeX math equation into a plain text. You can pass an binary
-    /// (rkyv) command specification by `spec` at the same time to customize
-    /// parsing.
+    /// Convert math with an optional canonical JSON specification.
     #[cfg_attr(feature = "web", wasm_bindgen)]
     pub fn convert_math(input: &str, spec: &[u8]) -> Result<String, String> {
-        mitex::convert_math(input, extract_spec(spec))
+        mitex::convert_math(input, extract_spec(spec)?)
     }
 
-    /// Converts a LaTeX code into a plain text. You can pass an binary (rkyv)
-    /// command specification by `spec` at the same time to customize parsing.
+    /// Convert text with an optional canonical JSON specification.
     #[cfg_attr(feature = "web", wasm_bindgen)]
     pub fn convert_text(input: &str, spec: &[u8]) -> Result<String, String> {
-        mitex::convert_text(input, extract_spec(spec))
+        mitex::convert_text(input, extract_spec(spec)?)
     }
 }
 

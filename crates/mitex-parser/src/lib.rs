@@ -21,6 +21,7 @@ mod parser;
 pub mod syntax;
 
 pub use mitex_spec as spec;
+#[cfg(feature = "tooling")]
 pub use spec::preludes::command as command_preludes;
 pub use spec::*;
 use syntax::SyntaxNode;
@@ -31,6 +32,7 @@ use parser::Parser;
 /// and return the untyped syntax tree
 ///
 /// The error nodes are attached to the tree
+#[cfg(feature = "macros")]
 pub fn parse(input: &str, spec: CommandSpec) -> SyntaxNode {
     SyntaxNode::new_root(Parser::new_macro(input, spec).parse())
 }

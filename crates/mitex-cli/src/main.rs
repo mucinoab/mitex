@@ -190,14 +190,18 @@ fn generate() {
         }
     }
     std::fs::write(
-        target_dir.join("spec/default.json"),
+        target_dir.join("spec/query.json"),
         serde_json::to_string_pretty(&json_spec).unwrap(),
     )
     .unwrap();
 
     let spec: mitex_spec::CommandSpec = json_spec.into();
 
-    std::fs::write(target_dir.join("spec/default.rkyv"), spec.to_bytes()).unwrap();
+    std::fs::write(
+        target_dir.join("spec/default.json"),
+        serde_json::to_string_pretty(&serde_json::to_value(spec.repr()).unwrap()).unwrap() + "\n",
+    )
+    .unwrap();
 }
 
 fn generate_completion(CompletionArgs { shell }: CompletionArgs) -> ! {

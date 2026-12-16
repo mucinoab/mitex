@@ -1,6 +1,6 @@
 [package]
 name = "mitex-spec-gen"
-description = "Guard to geneate specification files for dependent crates"
+description = "Embedded command specification for MiTeX"
 authors.workspace = true
 version.workspace = true
 license.workspace = true
@@ -9,22 +9,20 @@ homepage.workspace = true
 repository.workspace = true
 
 [dependencies]
-mitex-spec.workspace = true
-
+mitex-spec = { workspace = true, features = ["serde"] }
 once_cell.workspace = true
+serde_json.workspace = true
 
 [build-dependencies]
-mitex-spec.workspace = true
-serde = { workspace = true, features = ["derive"] }
-serde_json.workspace = true
-anyhow.workspace = true
-which.workspace = true
+mitex-spec = { workspace = true, features = ["tooling"], optional = true }
+serde = { workspace = true, features = ["derive"], optional = true }
+serde_json = { workspace = true, optional = true }
+anyhow = { workspace = true, optional = true }
 
 [lints]
 workspace = true
 
 [features]
-# use prebuilt spec data
+# Kept for callers that explicitly select the bundled spec.
 prebuilt = []
-# generate spec data
-generate = []
+generate = ["dep:mitex-spec", "dep:serde", "dep:serde_json", "dep:anyhow"]

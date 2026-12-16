@@ -21,8 +21,8 @@ doc = false
 [dependencies]
 
 mitex-spec-gen.workspace = true
-mitex-spec.workspace = true
-mitex-parser.workspace = true
+mitex-spec = { workspace = true, features = ["default"] }
+mitex-parser = { workspace = true, features = ["default"] }
 mitex.workspace = true
 
 clap.workspace = true

@@ -10,17 +10,21 @@
 //! - [`Lexer<MacroEngine>`]: provides tokens with macro expansion
 //!   - See [`MacroEngine`] for implementation
 
+#[cfg(feature = "macros")]
 mod macro_engine;
+#[cfg(feature = "macros")]
 pub mod snapshot_map;
 mod stream;
 mod token;
 
+#[cfg(feature = "macros")]
 pub use macro_engine::MacroEngine;
 pub use token::{BraceKind, CommandName, IfCommandName, Token};
 
 use logos::Logos;
 use mitex_spec::CommandSpec;
 
+#[cfg(feature = "macros")]
 use macro_engine::Macro;
 use stream::{LexCache, StreamContext};
 
@@ -45,6 +49,7 @@ pub trait TokenStream<'a>: MacroifyStream<'a> {
 /// Trait for querying macro state of a stream
 pub trait MacroifyStream<'a> {
     /// Get a macro by name (if meeted in the stream)
+    #[cfg(feature = "macros")]
     fn get_macro(&self, _name: &str) -> Option<Macro<'a>> {
         None
     }
@@ -147,6 +152,7 @@ impl<'a, S: TokenStream<'a>> Lexer<'a, S> {
     }
 
     /// Find a **currently** defined macro by name
+    #[cfg(feature = "macros")]
     pub fn get_macro(&mut self, name: &str) -> Option<Macro<'a>> {
         self.bumper.get_macro(name)
     }

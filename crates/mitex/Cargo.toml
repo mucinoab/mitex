@@ -11,6 +11,17 @@ repository.workspace = true
 [[bench]]
 name = "convert_large_projects"
 harness = false
+required-features = ["macros", "text", "tooling"]
+
+[features]
+default = ["macros", "tooling", "text"]
+macros = ["mitex-parser/macros"]
+tooling = ["mitex-parser/tooling"]
+text = []
+
+[[test]]
+name = "cvt"
+required-features = ["macros", "text", "tooling"]
 
 [dependencies]
 

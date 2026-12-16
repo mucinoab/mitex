@@ -13,6 +13,20 @@ repository.workspace = true
 [[bench]]
 name = "simple"
 harness = false
+required-features = ["macros", "tooling"]
+
+[features]
+default = ["macros", "tooling"]
+macros = ["mitex-lexer/macros"]
+tooling = ["mitex-spec/tooling"]
+
+[[test]]
+name = "properties"
+required-features = ["macros", "tooling"]
+
+[[test]]
+name = "ast"
+required-features = ["macros", "tooling"]
 
 [dependencies]
 

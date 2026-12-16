@@ -4,7 +4,9 @@ use crate::arg_match::{ArgMatcher, ArgMatcherBuilder};
 use crate::spec::argument_kind::*;
 use crate::syntax::SyntaxKind::{self, *};
 use crate::{ArgPattern, ArgShape, CommandSpec};
-use mitex_lexer::{BraceKind, CommandName, IfCommandName, Lexer, MacroEngine, Token, TokenStream};
+#[cfg(feature = "macros")]
+use mitex_lexer::MacroEngine;
+use mitex_lexer::{BraceKind, CommandName, IfCommandName, Lexer, Token, TokenStream};
 
 /// Stacked scope for parsing
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -139,6 +141,7 @@ impl<'a> Parser<'a> {
     }
 
     /// For internal testing
+    #[cfg(feature = "macros")]
     pub fn new_macro(text: &'a str, spec: CommandSpec) -> Parser<'a, MacroEngine<'a>> {
         let lexer = Lexer::new_with_bumper(text, spec.clone(), MacroEngine::new(spec.clone()));
         Parser::<'a, MacroEngine<'a>> {
