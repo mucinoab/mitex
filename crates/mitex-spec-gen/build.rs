@@ -11,8 +11,7 @@ fn main() {
 
     let spec_builder = if cfg!(feature = "prebuilt") {
         copy_prebuilt
-    } else if cfg!(feature = "generate") || (which::which("typst").is_ok() && project_root.is_ok())
-    {
+    } else if cfg!(feature = "generate") || (typst_runs() && project_root.is_ok()) {
         generate
     } else {
         // fallback to prebuilt spec
@@ -22,6 +21,16 @@ fn main() {
     spec_builder()
         .with_context(|| "failed to build spec")
         .unwrap();
+}
+
+/// Whether a `typst` binary can be run, without a crate to search `PATH`.
+fn typst_runs() -> bool {
+    std::process::Command::new("typst")
+        .arg("--version")
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .is_ok_and(|status| status.success())
 }
 
 fn get_project_root() -> anyhow::Result<PathBuf> {

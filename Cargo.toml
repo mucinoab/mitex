@@ -29,7 +29,6 @@ ena = "0.14.3"
 logos = "0.14.0"
 rowan = "0.15.15"
 
-which = "6"
 
 mitex-spec = { version = "0.2.7", path = "crates/mitex-spec" }
 mitex-glob = { version = "0.2.7", path = "crates/mitex-glob" }
